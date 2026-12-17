@@ -20,6 +20,8 @@ ods.lock.yaml     # schema-v3 catalog manifest; the unit of review and digest pi
 policies/         # base + environment egress policies and network-snippets
 providers/        # credential-injection profile templates
 guest/            # userland configuration uploaded into /sandbox
+images/           # base image Dockerfile(s) built by CI here, referenced by digest
+.github/workflows/base-image.yml   # multi-arch (arm64/amd64) build -> ghcr.io
 ```
 
 ## Installing and using a template
@@ -54,6 +56,11 @@ until an immutable tag is published. The `tier1` template content is byte-identi
 to the previously reviewed environment (files verified by SHA-256 against
 `openshell-dev-setup` at extraction time).
 
-Environment-specific runbooks and gotchas move here in a later step; `images/`
-(base image build) ownership is still under decision and remains in
-`openshell-dev-setup` for now.
+The base image is built by `.github/workflows/base-image.yml` on every push to
+`main` that changes `images/base/**` and published to
+`ghcr.io/bbrowning/openshell-dev-base` (`latest` tracks `main`, immutable
+`sha-<short>` tags per build). The catalog references it by digest; the image
+did not move registries or change names in the transfer out of
+`openshell-dev-setup`.
+
+Environment-specific runbooks and gotchas move here in a later step.
