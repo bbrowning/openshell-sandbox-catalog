@@ -74,7 +74,7 @@ Both committed templates substitute only `<llm-host>`. Setup:
    # edit binaries: keep /usr/bin/git and /usr/local/bin/git, add /sandbox/.local/share/mise/installs/gh/**/bin/gh
    openshell profile update github -f github-profile.local.yaml --global
    ```
-   Note the read-only REST rules do not constrain Tier 1: `web_broad` in `policies/tier1.yaml` grants full REST on `**.github.com` to every binary, so the fork-scoped PAT's own scope is the write boundary there. The profile's rules do gate Tier 2 (default-deny base) and GraphQL everywhere (`web_broad` is `protocol: rest` and cannot authorize `/graphql`).
+   Note the read-only REST rules do not constrain Tier 1: `web_broad` in `policies/tier1.yaml` grants full REST on `**.github.com` to every binary, so the fork-scoped PAT's own scope is the write boundary there. The profile's rules do gate a default-deny template and GraphQL everywhere (`web_broad` is `protocol: rest` and cannot authorize `/graphql`).
 2. Out of the box, this allows `git clone` and `git fetch` over HTTPS while blocking `git push` (`git-receive-pack`).
 3. To allow push (Tier 1 only), merge a push snippet into a copy of the sandbox's current base policy. Two scopes, one merge flow:
    * `policies/network-snippets/github-push-account.yaml.example` -- every repo directly under one GitHub account (replace `<user>`). The Tier 1 daily-driver default: merged **once per sandbox lifetime**. Afterwards the network layer is never touched per fork -- the fork-scoped PAT's repository list decides per repo which forks actually accept a push, and checking a new repo into that list is required anyway for authenticated `gh` on it. `gh repo fork` posts to the upstream owner's API paths (outside the account scope by design): create forks from the Mac or the web, then check them into the token list.
@@ -99,11 +99,11 @@ Same flow as section 2 with a Tier 1-appropriate fine-grained PAT (GitHub Settin
 
 Clone/fetch works out of the box; push to your forks requires the account-scoped snippet merge in section 2 -- once per sandbox, never per fork. The per-fork act is checking the repo into the PAT's repository list on GitHub, which a new fork needs anyway for authenticated `gh` on it.
 
-## 2b. GitHub PAT for Tier 2 (public repos, strictly read-only)
+## 2b. GitHub PAT for a restricted default-deny template (public repos, strictly read-only)
 
-*(Tier 2 itself is a draft, never executed end-to-end -- `docs/tier2.md`. Create this token when you first bring a Tier 2 sandbox up; nothing here is needed for Tier 1.)*
+*(Only relevant if you attach the read-only `github` provider to a restricted template; nothing here is needed for Tier 1.)*
 
-Coding assistants shell out to `gh` constantly, so Tier 2 gets a read-only PAT -- never the Tier 1 token.
+Coding assistants shell out to `gh` constantly, so the restricted template gets a read-only PAT -- never the Tier 1 token.
 
 Create a fine-grained PAT (GitHub Settings -> Developer settings -> Fine-grained tokens) with:
 
@@ -111,16 +111,16 @@ Create a fine-grained PAT (GitHub Settings -> Developer settings -> Fine-grained
 * **Permissions:** `Contents: Read-only`, `Metadata: Read-only` (mandatory). Nothing else. No write permissions of any kind.
 * **Expiration:** 30-90 days.
 
-Attach the read-only PAT to the Tier 2 sandbox (store it as its own Keychain item -- reuse `openshell-github` only for the Tier 1 token, never share them):
+Attach the read-only PAT to the restricted sandbox (store it as its own Keychain item -- reuse `openshell-github` only for the Tier 1 token, never share them):
 
 ```zsh
-security add-generic-password -a "$USER" -s openshell-github-tier2 -w
-GITHUB_TOKEN="$(security find-generic-password -s openshell-github-tier2 -w)" \
+security add-generic-password -a "$USER" -s openshell-github-public-ro -w
+GITHUB_TOKEN="$(security find-generic-password -s openshell-github-public-ro -w)" \
   openshell provider create --name github-public-ro --type github --credential GITHUB_TOKEN
-openshell sandbox provider attach tier2-<slug> github-public-ro --wait
+openshell sandbox provider attach <sandbox> github-public-ro --wait
 ```
 
-Out of the box the profile allows clone/fetch over HTTPS and `api.github.com` REST/GraphQL **read-only**, and blocks `git push` (`git-receive-pack`). Leave it that way: do **not** merge either push snippet (`github-push-account.yaml.example`, `github-push.yaml.example`) on a Tier 2 sandbox. If a Tier 2 agent needs to hand its work back, it emits a `git bundle` (or a patch) over SSH to the host -- see docs/tier2.md (draft).
+Out of the box the profile allows clone/fetch over HTTPS and `api.github.com` REST/GraphQL **read-only**, and blocks `git push` (`git-receive-pack`). Leave it that way: do **not** merge either push snippet (`github-push-account.yaml.example`, `github-push.yaml.example`) into a restricted, default-deny template. If an agent in such a sandbox needs to hand its work back, it emits a `git bundle` (or a patch) over SSH to the host -- review it before it lands.
 
 ## 3. Bring Your Own Harness (pointing any harness at the endpoint)
 
@@ -139,8 +139,8 @@ Per-harness pointers -- the base URL is always the scrub proxy and the key alway
 | codex | its `env_key` naming `LLM_API_KEY`, base URL `http://127.0.0.1:8787/v1` |
 | opencode | its provider config: base URL `http://127.0.0.1:8787`, key `LLM_API_KEY` |
 
-The gateway serves both wire protocols under `/v1/**`, but credential *placement* is per client family: OpenAI clients send `Authorization: Bearer`, Anthropic clients send `x-api-key`, and OpenShell binds one placement per credential -- so the same keychain key ships as two sibling providers, `llm` (Bearer) and `llm-anthropic` (x-api-key; section 1). Attach both when a sandbox's harness mix spans families; each request is stamped per the header its client presents. Keep one provider per placement; attach whichever the current Tier 2 run needs at `create`-attach time, or after the fact with `provider attach --wait`.
+The gateway serves both wire protocols under `/v1/**`, but credential *placement* is per client family: OpenAI clients send `Authorization: Bearer`, Anthropic clients send `x-api-key`, and OpenShell binds one placement per credential -- so the same keychain key ships as two sibling providers, `llm` (Bearer) and `llm-anthropic` (x-api-key; section 1). Attach both when a sandbox's harness mix spans families; each request is stamped per the header its client presents. Keep one provider per placement; attach whichever the current run needs at `create`-attach time, or after the fact with `provider attach --wait`.
 
 The stock `providers/llm-selfhosted.profile.yaml` in this repo is the committed template -- generate the real profile from it per section 1 (the hostname substitution is company-internal) before linting and importing. To gate a *new* harness for the first time, set `enforcement: audit` in the profile endpoints while you confirm which paths it actually hits, then flip to `enforce` and re-import.
 
-Because each Tier 2 sandbox is ephemeral, there is no image to rebuild per harness/model: `mise use -g <backend>:<package>@latest` installs the harness into writable `/sandbox` at spin-up time.
+Because each restricted sandbox is ephemeral, there is no image to rebuild per harness/model: `mise use -g <backend>:<package>@latest` installs the harness into writable `/sandbox` at spin-up time.

@@ -1,0 +1,22 @@
+# Local overrides and generated, machine-local configs (see providers/README.md,
+# docs/tier1.md). Never commit any of these.
+*.local.toml
+*.local.yaml
+*.local.yml
+.env
+.env.*
+# Endpoint-host env file generated on the Mac (docs/tier1.md section 4):
+# the internal hostname must never be committed.
+.llm.env
+*.pem
+*.key
+
+# Local git identity (generated from your global gitconfig by docs/tier1.md
+# section 3)
+.gitconfig
+
+# Harvested review artifacts (git bundles/patches out of ephemeral sandboxes)
+*.bundle
+
+# macOS
+.DS_Store

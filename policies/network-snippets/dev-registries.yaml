@@ -82,6 +82,29 @@ network_policies:
         protocol: rest
         enforcement: enforce
         access: read-only
+      - host: sh.rustup.rs    # rustup installer entrypoint (mise core:rust)
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      # Sigstore / GitHub TUF trust roots for GitHub release attestation
+      # verification (aqua-backend tools: gh, uv, yq, ast-grep, ...)
+      - host: tuf-repo-cdn.sigstore.dev
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: tuf-repo.github.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      # OSV vulnerability database -- queried by `mise audit`
+      - host: api.osv.dev
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
       - host: astral.sh       # uv installer (astral.sh/uv)
         port: 443
         protocol: rest
@@ -174,5 +197,7 @@ network_policies:
         enforcement: enforce
         access: read-only
     binaries:
-      - path: /sandbox/.local/share/mise/installs/rust/*/bin/cargo
-      - path: /sandbox/.local/share/mise/installs/rustup/*/bin/rustup
+      # rustup installs proxies into CARGO_HOME (~/.cargo), not the mise
+      # install tree -- real kernel paths on this image
+      - path: /sandbox/.cargo/bin/cargo
+      - path: /sandbox/.cargo/bin/rustup

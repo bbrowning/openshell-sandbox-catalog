@@ -1,6 +1,6 @@
 # Tier 1 (trusted daily driver) policy.
 #
-# The daily-driver counterpart to policies/tier2-yolo.yaml. Same immutable
+# The daily-driver policy for trusted interactive work. Same immutable
 # filesystem layout as policies/base.yaml, and broad egress for trusted
 # interactive work -- as broad as the policy language legally allows:
 #
@@ -16,7 +16,7 @@
 #   arbitrary unknown hosts. If an
 #   auto-approving agent needs a domain outside this list, expect a proxy
 #   denial naming the host -- merge a rule for it via `policy set` after
-#   review, the same as Tier 2.
+#   review -- the same flow as any other template in this catalog.
 #
 # Credentials are NOT provided by this file. API keys and PATs are injected
 # at the supervisor proxy layer by providers you attach to the sandbox (see

@@ -61,7 +61,7 @@ Or build/tag locally and let a local Docker/Podman store serve the image to the 
 
 ```sh
 docker build -t openshell-dev-base:latest ./images/base   # visible to the vm driver via the local Docker store
-openshell sandbox create --name tier2-work --detach \
+openshell sandbox create --name my-sandbox --detach \
   --from openshell-dev-base:latest \
   --policy ./policies/base.yaml
 ```

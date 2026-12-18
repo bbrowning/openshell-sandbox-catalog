@@ -34,8 +34,7 @@
 #
 # For a sandbox that should push to exactly ONE repo, the narrower sibling
 # github-push.yaml.example (per-repo <org>/<repo> paths) still exists. Do not
-# merge either snippet on a Tier 2 sandbox -- read-only, always
-# (docs/tier2.md).
+# merge either snippet into a restricted, default-deny template -- read-only, always.
 
 network_policies:
   github_account_push:
