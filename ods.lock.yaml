@@ -109,7 +109,7 @@ sandbox_templates:
             auth_style: header
             header_name: x-api-key
   - name: tier1-local-vllm
-    gateway_name_prefix: ods-tier1-local
+    gateway_name_prefix: ods-vllm
     deletion_policy: managed
     openshell_cli:
       version: 0.1.11
