@@ -20,7 +20,7 @@ sandbox_templates:
       overlay_disk_mib: 65536
     base_policy:
       source: repo://policies/base.yaml
-      semantic_hash: sha256:d8177f569b9b3df8a01e4406bf1b61a71c196dbc1d468781e7a81a98ece7f865
+      semantic_hash: sha256:a331c42e3b9135c0a19e96be3f151915286d7789e351ede92e862856ac92c5fb
     guest_adapter:
       source: repo://guest/llm-scrubd.py
       destination: /sandbox/.local/bin/llm-scrubd.py
@@ -48,7 +48,7 @@ sandbox_templates:
         host_config_key: llm_host
     policy:
       source: repo://policies/tier1.yaml
-      semantic_hash: sha256:b62d3eee12b2c5c4931788002f47eb99b8c61d43d056c3561434e4c5b84c8d9f
+      semantic_hash: sha256:ea862e1ab15683ce4342a86dda44d4ca01ea38fd7b842d47cf6b51dafdafda23
     providers:
       - source: repo://providers/github.profile.yaml
         id: github
@@ -128,7 +128,7 @@ sandbox_templates:
       overlay_disk_mib: 65536
     base_policy:
       source: repo://policies/base.yaml
-      semantic_hash: sha256:d8177f569b9b3df8a01e4406bf1b61a71c196dbc1d468781e7a81a98ece7f865
+      semantic_hash: sha256:a331c42e3b9135c0a19e96be3f151915286d7789e351ede92e862856ac92c5fb
     guest_adapter:
       source: repo://guest/llm-scrubd.py
       destination: /sandbox/.local/bin/llm-scrubd.py
@@ -161,7 +161,7 @@ sandbox_templates:
         host_config_key: llm_host
     policy:
       source: repo://policies/tier1.yaml
-      semantic_hash: sha256:b62d3eee12b2c5c4931788002f47eb99b8c61d43d056c3561434e4c5b84c8d9f
+      semantic_hash: sha256:ea862e1ab15683ce4342a86dda44d4ca01ea38fd7b842d47cf6b51dafdafda23
     providers:
       - source: repo://providers/github.profile.yaml
         id: github
