@@ -1,0 +1,65 @@
+# OpenShell provider profile: self-hosted, plain-HTTP LLM endpoint with NO
+# credential injection (e.g. a local/LAN vllm on a trusted network, where the
+# server accepts any or no Authorization header).
+#
+# THE CONTRACT:
+#   LLM_BASE_URL  the endpoint root (`http://<llm-host>:8000`), exported in the
+#                 sandbox from the uploaded ~/.llm.env. Harnesses point at the
+#                 in-guest scrub proxy on loopback; the proxy forwards here.
+#   LLM_API_KEY   still declared so harnesses find the variable they expect;
+#                 its value is INERT. This profile sets `tls: skip`, so the
+#                 proxy NEVER substitutes the placeholder anywhere on the
+#                 connection — no credential material crosses this endpoint,
+#                 by construction. Do not attach a real secret to this type.
+#
+# THE SHAPE (normative):
+#   `tls: skip` relays the connection without terminating TLS, so OpenShell
+#   cannot inspect it and treats it as a raw tunnel even though `protocol:
+#   rest` is declared (see the profile schema reference and providers/
+#   README.md). `allow_uninspected_credentials: true` is what lets a
+#   credentialed profile use it; for vllm the placeholder passes through
+#   verbatim and nothing is authenticated anywhere. It is a raw tunnel to
+#   exactly `http://<llm-host>:8000` for the binaries below, and nothing
+#   else.
+#   Port 8000 is baked in; a different vllm port needs a reviewed edit of
+#   this file (or a sibling profile), never a per-host override.
+#
+# `<llm-host>` is the only substitution (see host_substitutions in the
+# tier1-local-vllm template). For a TLS-terminated self-hosted service with
+# real credentials, use `tier1` with providers/llm-selfhosted.profile.yaml
+# instead — keys are only ever injected over TLS there.
+
+id: llm-local
+display_name: Self-hosted LLM (plain HTTP, no injection)
+description: Plain-HTTP self-hosted inference endpoint; placeholder tunnels verbatim, nothing is injected
+category: inference
+inference_capable: true
+
+credentials:
+  - name: api_token
+    description: "Inert placeholder; never substituted (tls: skip)"
+    env_vars: [LLM_API_KEY]
+    required: true
+    auth_style: bearer
+    header_name: Authorization
+
+endpoints:
+  - host: <llm-host>
+    port: 8000
+    protocol: rest
+    access: read-write
+    tls: skip
+    allow_uninspected_credentials: true
+
+binaries:
+  # curl for smoke tests:
+  - /usr/bin/curl
+  # Node-based agents (versioned mise install path -- adjust with readlink -f):
+  - /sandbox/.local/share/mise/installs/node/*/bin/node
+  # Python-based agents / SDKs:
+  - /sandbox/.local/share/mise/installs/python/*/bin/python3*
+  # Harness CLIs installed by their official vendor installers (four layouts):
+  - /sandbox/.local/bin/*
+  - /sandbox/.local/share/claude/versions/*
+  - /sandbox/.codex/packages/standalone/releases/*/bin/codex
+  - /sandbox/.opencode/bin/*
